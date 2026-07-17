@@ -1,6 +1,6 @@
 # Grav Login Plugin
 
-The **login plugin** for [Grav](http://github.com/getgrav/grav) adds login, basic ACL, and session wide messages to Grav.  It is designed to provide a way to secure front-end and admin content throughout Grav.
+The **login plugin** for [Grav](https://github.com/getgrav/grav) adds login, basic ACL, and session wide messages to Grav.  It is designed to provide a way to secure front-end and admin content throughout Grav.
 
 # Installation
 
@@ -187,6 +187,13 @@ max_login_count: 5                          # Number of failed login attempts in
 max_login_interval: 10                      # Time in minutes to track login attempts
 ipv6_subnet_size: 64                        # Size of IPv6 block to track login attempts
 
+magic_link:
+  enabled: false                            # Enable Magic Link (passwordless) login
+  ttl: 10                                   # Link expiry in minutes (default: 10)
+  redirect_after_request:                   # Route to redirect to after requesting a link (default: route_after_login)
+  max_requests_count: 5                     # Max magic link requests per interval (0 = unlimited)
+  max_requests_interval: 15                 # Time in minutes to track magic link requests
+
 user_registration:
   enabled: false                            # Enable User Registration Process
 
@@ -238,6 +245,43 @@ Because the admin user contains an `admin.login: true` reference he will be able
 
 Enabling the setting "Use parent access rules" (`parent_acl` in login.yaml) allows you to create private areas where you set the access level on the parent page, and all the subpages inherit that requirement.
 
+## Checking the logged-in user in Twig
+
+The plugin registers an `authenticated()` Twig function so you can show or hide parts of a page depending on whether the visitor is logged in, and optionally on their permissions or groups:
+
+```twig
+{% if authenticated() %}
+    Welcome back!
+{% else %}
+    Please <a href="/login">log in</a>.
+{% endif %}
+```
+
+Pass a permission as the first argument to also require that the user is authorized for it, or a group with the `group` named argument to require membership. Each accepts a single value or a list and matches if the user satisfies any one of them; pass both to require both:
+
+```twig
+{% if authenticated('admin.super') %} ... {% endif %}
+{% if authenticated(['admin.login', 'admin.pages']) %} ... {% endif %}
+{% if authenticated(group='editors') %} ... {% endif %}
+{% if authenticated('admin.pages', group='editors') %} ... {% endif %}
+```
+
+Unlike reading `grav.user` directly, `authenticated()` works inside page content on Grav 2, where the Twig content sandbox blocks the `grav.user` object. For pure permission checks you can also use Grav's built-in [`authorize()`](https://learn.getgrav.org/themes/twig-tags#authorize) function, which is allowed in the sandbox as well.
+
+### Shortcode equivalents
+
+If the [Shortcode Core](https://github.com/getgrav/grav-plugin-shortcode-core) plugin is installed, the same checks are available as shortcodes, which is handy when Twig in content is left disabled:
+
+```
+[authenticated]Only logged-in visitors see this.[/authenticated]
+[authenticated=admin.super]Supers only.[/authenticated]
+[authenticated permission="admin.login,admin.pages"]...[/authenticated]
+[authenticated group="editors"]...[/authenticated]
+[guest]Please [log in](/login).[/guest]
+```
+
+`[authenticated]` shows its content only when the checks pass, and `[guest]` is the inverse, shown only when no one is logged in. The `permission` and `group` parameters accept a single value or a comma-separated list and match any one of them; pass both to require both. These shortcodes are registered only when Shortcode Core is present, so the Login plugin does not depend on it.
+
 # Login Page
 
 >> Note: the **frontend site** and **admin plugin** use different sessions so you need to explicitly provide a login on the frontend.
@@ -269,6 +313,61 @@ redirect_after_login: '/profile'
 ```
 
 This will always take you to the `/profile` route after a successful login.
+
+# Magic Link Login
+
+Magic Link login (also known as passwordless login) allows users to sign in via a one-time link sent to their email, without entering a password.
+
+## Enabling Magic Link
+
+Add the following to your `user/config/plugins/login.yaml`:
+
+```yaml
+magic_link:
+  enabled: true
+  ttl: 10                    # Link expiry in minutes
+  max_requests_count: 5      # Max requests per IP per interval
+  max_requests_interval: 15  # Interval in minutes
+```
+
+The email plugin must also be installed and configured with a valid `from` address.
+
+Two additional routes control the magic link flow:
+
+```yaml
+route_magic: '/magic_login'       # Page with the email request form
+route_magic_login: '/magic_link'  # Callback URL embedded in the sent email
+```
+
+## How it works
+
+1. User visits the magic link request page (`route_magic`) and enters their email.
+2. If an account exists and is activated, a one-time login link containing a random token is emailed to them.
+3. Clicking the link logs the user in immediately — no password required.
+4. The link is invalidated on first use or when it expires.
+
+A "Login by link" button is automatically shown on the standard login page when `magic_link.enabled: true`.
+
+## Security
+
+- Tokens are cryptographically random (`random_bytes(32)`) — only their SHA-256 hash is stored.
+- Links expire after `ttl` minutes (default: 10).
+- Links are strictly one-time — the token is deleted before the login pipeline runs.
+- The request flow uses neutral responses for unknown or invalid emails.
+- Rate limiting applies per IP and per user account. When the limit is exceeded, an explicit "wait N minutes" message is shown.
+- If multiple accounts share the same email address, magic-link sign-in is blocked for that email and the user is asked to contact an administrator.
+- 2FA is respected if `twofa_enabled: true` in the plugin configuration.
+- `remember_me` is never set via magic link login.
+
+## Customizing the request page
+
+The plugin provides a default request page served at `route_magic`. To customize its content create a page in your site matching that route:
+
+```
+user/pages/magic_login/magic_login.md
+```
+
+Set `template: magic` in the frontmatter so the plugin's template and form are used. Any body content you add will be rendered above the email form.
 
 # Logout
 
