@@ -1,3 +1,38 @@
+
+# v1.10.52
+## 06/10/2026
+
+1. [](#bugfix)
+    * Fixed `bin/gpm` commands silently exiting on a fresh Grav 2.0 + Admin install before any user accounts had been created ([grav#4079](https://github.com/getgrav/grav/issues/4079)).
+    * Fixed a 404 when creating or renaming a top-level page whose folder name starts with "admin" (for example `administration`), caused by the admin redirect mistaking it for the admin route ([grav-plugin-admin#2513](https://github.com/getgrav/grav-plugin-admin/issues/2513)).
+
+# v1.10.51
+## 05/05/2026
+
+1. [](#new)
+    * Release as 1.10.51
+
+# v1.10.49.5
+## 05/05/2026
+
+1. [](#bugfix)
+    * [security] Fixed stored XSS in the page move/parents dialog (GHSA-fmg2-f5r9-24qc)
+
+# v1.10.49.4
+## 04/16/2026
+
+1. [](#new)
+    * Grav 2.0 migration banner on the dashboard — surfaces when the remote advertises a next-major release, with stacked CTAs for either "Start migration" (when migrate-grav is enabled) or "Install Migrate plugin" (deep-linking to `/admin/plugins/migrate-grav`), plus an external "Learn how to migrate" link
+2. [](#improved)
+    * Log date handling in Tools → Logs now renders more reliably ([#2497](https://github.com/getgrav/grav-plugin-admin/pull/2497))
+    * Backup dates now carry a `title` attribute for the full timestamp on hover ([#2499](https://github.com/getgrav/grav-plugin-admin/pull/2499))
+3. [](#bugfix)
+    * Scheduler status display now matches runtime enabled logic — no more "enabled" showing for jobs that won't actually run
+    * Single-file save path fixed
+    * Module folder renames now preserve the leading underscore (`_folder`)
+    * 2FA verification no longer fails when the pasted token carries trailing/embedded whitespace ([#2489](https://github.com/getgrav/grav-plugin-admin/issues/2489))
+    * scheduler-webhook plugin compatibility fixes
+
 # v1.10.49.3
 ## 01/27/2026
 
@@ -37,14 +72,14 @@
 ## 10/28/2024
 
 1. [](#improved)
-  * Treat AVIF as image when inserting / drag & dropping 
+  * Treat AVIF as image when inserting / drag & dropping
   * PHP 8.4 fixes - Implicitly nullable parameter declarations deprecate
 
 # v1.10.47
 ## 10/22/2024
 
 1. [](#improved)
-  * Added missing `show_label` logic in list field 
+  * Added missing `show_label` logic in list field
   * Use plugin's selected icon when in plugin properties
 
 # v1.10.46
