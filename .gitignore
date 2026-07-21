@@ -8,3 +8,18 @@
 plugins/.DS_Store
 themes/.DS_Store
 .DS_Store
+
+# ---------------------------------------------------------------------------
+# Grav plugin build/test tooling — kept out of version control.
+# These are developer artifacts (webpack/babel lockfiles, composer test deps)
+# that never run on the live PHP site; Grav loads the compiled assets in each
+# plugin's js/ and css/ dirs. Tracking them only produced Dependabot noise.
+# Stock plugins are managed/rebuilt via GPM, not from this repo.
+# ---------------------------------------------------------------------------
+plugins/**/node_modules/
+plugins/**/yarn.lock
+plugins/**/package-lock.json
+plugins/**/pnpm-lock.yaml
+plugins/**/npm-shrinkwrap.json
+plugins/**/package.json
+plugins/**/composer.lock

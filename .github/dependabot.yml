@@ -1,0 +1,32 @@
+# ---------------------------------------------------------------------------
+# Dependabot configuration for pnf-website (Grav CMS).
+#
+# WHY THE CRITICAL ALERTS WERE APPEARING
+#   This repo had the full source of several Grav plugins committed into it,
+#   including each plugin's developer lockfiles (yarn.lock, package-lock.json,
+#   composer.lock). Dependabot scans every lockfile it finds, so it reported
+#   every build-time / test-only package inside them — webpack, minimist, ejs,
+#   lodash, loader-utils, codeception, and so on.
+#
+#   None of those run on the live site. Grav is PHP; these are JavaScript/Node
+#   build tools and PHP test frameworks used only when *developing* a plugin.
+#   The compiled assets that Grav actually serves live in each plugin's js/ and
+#   css/ dirs and are unaffected. The lockfiles have been removed from the repo
+#   and git-ignored going forward, so the alerts auto-resolve on the next scan.
+#
+#   NOTE: Dependabot *security alerts* are governed by the repo's
+#   Settings > Code security page, not by this file. This file only controls
+#   automated version-update PRs. It's kept minimal because this repo (rooted
+#   at Grav's user/ dir) has no first-party dependency manifests of its own.
+# ---------------------------------------------------------------------------
+version: 2
+updates:
+  # Keep any GitHub Actions workflows current once they exist. Harmless no-op
+  # until a workflow is added. Low noise, monthly cadence.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+
+# Intentionally NOT registered: any npm/composer ecosystem under plugins/**.
+# Those are third-party build chains managed by GPM, not by this repo.
