@@ -8,3 +8,6 @@
 plugins/.DS_Store
 themes/.DS_Store
 .DS_Store
+
+# flex-objects dev build lockfile (Dependabot noise; not used at runtime)
+plugins/flex-objects/yarn.lock
