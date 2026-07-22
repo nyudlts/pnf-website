@@ -9,5 +9,18 @@ plugins/.DS_Store
 themes/.DS_Store
 .DS_Store
 
-# flex-objects dev build lockfile (Dependabot noise; not used at runtime)
-plugins/flex-objects/yarn.lock
+# -----------------------------------------------------------------------------
+# Bundled plugin/theme build & test lockfiles. These are developer tooling
+# (webpack/gulp/composer test deps) that never runs on the live PHP site — Grav
+# serves the already-compiled assets. Tracking them only produces Dependabot
+# noise. Stock plugins/themes are managed by GPM, so nothing here needs to be
+# version controlled.
+# -----------------------------------------------------------------------------
+plugins/**/yarn.lock
+plugins/**/package-lock.json
+plugins/**/pnpm-lock.yaml
+plugins/**/npm-shrinkwrap.json
+plugins/**/composer.lock
+themes/**/yarn.lock
+themes/**/package-lock.json
+themes/**/pnpm-lock.yaml
